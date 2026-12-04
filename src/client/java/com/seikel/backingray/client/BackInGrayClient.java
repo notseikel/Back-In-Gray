@@ -1,39 +1,44 @@
 package com.seikel.backingray.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+
 import com.mojang.blaze3d.platform.NativeImage;
 import com.seikel.backingray.texture.TextureReader;
 import com.seikel.backingray.texture.TextureEditor;
+import com.seikel.backingray.texture.BlockTextureManager;
+
 import net.minecraft.resources.ResourceLocation;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import java.nio.file.Path;
+
 import java.io.IOException;
 
 public class BackInGrayClient implements ClientModInitializer {
-
+	private boolean textureApplied = false;
     @Override
     public void onInitializeClient() {
 
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
-
-            ResourceLocation textureId =
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.level == null || textureApplied) {
+                return;
+            }
+            ResourceLocation fileId =
                 ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "textures/block/oak_planks.png"
                 );
+			
+			ResourceLocation spriteId = 
+				ResourceLocation.fromNamespaceAndPath("minecraft", 
+				"block/oak_planks"
+			);
 
             try (NativeImage image =
-                    TextureReader.readTexture(textureId)) {
+                    TextureReader.readTexture(fileId)) {
 
-                System.out.println("Ancho: " + image.getWidth());
-                System.out.println("Alto: " + image.getHeight());
-
-                TextureEditor.makeGrayscale(image);
-
-                image.writeToFile(Path.of("gray_planks.png"));
-
-                System.out.println("Textura gris creada!!!");
-
+                TextureEditor.paintTest(image);
+				
+				BlockTextureManager.applyTexture(spriteId, image);
+				System.out.println("Textura personalizada aplicada");
             } catch (IOException e) {
 
                 e.printStackTrace();

@@ -27,4 +27,15 @@ public class TextureEditor {
             } 
         }
     }
+    public static void paintTest(NativeImage image){
+        for (int y=0; y<image.getHeight(); y++) {
+            for (int x=0; x<image.getWidth(); x++) {
+                if ((x / 4 + y / 4) % 2 == 0) {
+                    image.setPixelRGBA(x, y, 0xFF00FF00);
+                } else {
+                    image.setPixelRGBA(x, y, 0xFF202020);
+                }
+            }
+        }
+    }
 }
