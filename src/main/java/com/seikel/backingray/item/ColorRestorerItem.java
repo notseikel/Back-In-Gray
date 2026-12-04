@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import com.seikel.backingray.texture.TextureRequest;
 
 public class ColorRestorerItem extends Item {
     public ColorRestorerItem(Properties properties){
@@ -36,8 +37,7 @@ public class ColorRestorerItem extends Item {
     }
     private boolean isSupportedBlock(Block block) {
         return block == Blocks.STONE || block == Blocks.DIRT
-        || block == Blocks.COBBLESTONE || block == Blocks.OAK_PLANKS
-        || block == Blocks.GRASS_BLOCK;
+        || block == Blocks.COBBLESTONE || block == Blocks.OAK_PLANKS;
     }
     
     
@@ -71,7 +71,7 @@ public class ColorRestorerItem extends Item {
             player.getCooldowns().addCooldown(this, 20);
 
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-
+            TextureRequest.request(id);
             player.sendSystemMessage(Component.literal("Editando: " + id));
         }
                     return InteractionResult.sidedSuccess(level.isClientSide());
