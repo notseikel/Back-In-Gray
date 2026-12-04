@@ -1,4 +1,6 @@
+
 package com.seikel.backingray;
+import com.seikel.backingray.item.ModItems;
 import net.minecraft.network.chat.Component;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -34,6 +36,8 @@ public class BackInGray implements ModInitializer {
 		});
 
 		LOGGER.info("Hello Fabric world!");
+
+		ModItems.registerModItems();
 	}
 
 	public static ResourceLocation id(String path) {

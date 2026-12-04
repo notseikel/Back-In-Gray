@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/handheld", 
+ "textures": {
+    "layer0": "back-in-gray:item/color_restorer"
+ }
+}
