@@ -167,10 +167,9 @@ public class TextureEditorScreen extends Screen {
         float partialTick
     ) {
 
-        renderBackground(
+        super.render(
             graphics, mouseX, mouseY, partialTick
         );
-
         graphics.drawCenteredString(
             font,
             "Color Restorer",
@@ -215,9 +214,6 @@ public class TextureEditorScreen extends Screen {
               canvasX, 
               canvasY - 12,
               0xFFFFFF
-        );
-        super.render(
-            graphics, mouseX, mouseY, partialTick
         );
     }
 
