@@ -14,7 +14,13 @@ import net.minecraft.resources.ResourceLocation;
 import java.io.IOException;
 
 public class TextureEditorScreen extends Screen {
-    
+    private enum Tool {
+        PENCIL,
+        BRUSH,
+        ERASER
+    }
+    private Tool selectedTool = Tool.PENCIL;
+
     private final ResourceLocation blockId;
 
     private final int[] pixels = new int[256];
@@ -27,8 +33,18 @@ public class TextureEditorScreen extends Screen {
     private int canvasX;
     private int canvasY;
 
+    private int red = 0;
+    private int green = 255;
+    private int blue = 0;
     private int selectedColor = 0xFF00FF00;
+    
+    private void updateSelectedColor() {
 
+    selectedColor = 0xFF000000
+        | (blue << 16)
+        | (green << 8)
+        | red;
+    }
     public TextureEditorScreen(ResourceLocation blockId){
         super(Component.literal("Color Restorer"));
         this.blockId = blockId;
@@ -60,30 +76,85 @@ public class TextureEditorScreen extends Screen {
     @Override
     protected void init() {
 
-        canvasX = (width - CANVAS_SIZE) / 2;
+        canvasX = (width - 260) / 2;
         canvasY = (height - CANVAS_SIZE) / 2;
 
+        int toolsX = canvasX + CANVAS_SIZE + 12;
+        
         addRenderableWidget(
             Button.builder(
-                Component.literal("Restablecer"),
-                button -> resetTexture()
+                Component.literal("Pencil"),
+                button -> selectedTool = Tool.PENCIL
             ).bounds(
-                width / 2 - 102,
-                canvasY + 140,
-                100,
-                20
+                toolsX, canvasY, 120, 20
             ).build()
         );
 
         addRenderableWidget(
             Button.builder(
+                Component.literal("Brush"),
+                button -> selectedTool = Tool.BRUSH
+            ).bounds(
+                toolsX, canvasY + 24, 120, 20
+            ).build()
+        );
+        addRenderableWidget(
+            Button.builder(
+                Component.literal("Eraser"),
+                button -> selectedTool = Tool.ERASER
+            ).bounds(
+                toolsX, canvasY + 48, 120, 20
+            ).build()
+        );
+         addRenderableWidget(
+            new ColorSlider(
+                toolsX, canvasY + 76,
+                120, 16,
+                "R", red,
+                value -> {
+                    red = value;
+                    updateSelectedColor();
+                }
+            )
+        );
+        addRenderableWidget(
+            new ColorSlider(
+                toolsX, canvasY + 94,
+                120, 16,
+                "G", green,
+                value -> {
+                    green = value;
+                    updateSelectedColor();
+                }
+            )
+        );
+        addRenderableWidget(
+            new ColorSlider(
+                toolsX, canvasY + 112,
+                120, 16,
+                "B", blue,
+                value -> {
+                    blue = value;
+                    updateSelectedColor();
+                }
+            )
+        );
+        addRenderableWidget(
+            Button.builder(
+                Component.literal("Restablecer"),
+                button -> resetTexture()
+            ).bounds(
+                canvasX, canvasY + CANVAS_SIZE + 12,
+                128, 20
+            ).build()
+        );
+        addRenderableWidget(
+            Button.builder(
                 Component.literal("Guardar"),
                 button -> saveTexture()
             ).bounds(
-                width / 2 + 2,
-                canvasY + 140,
-                100,
-                20
+                toolsX, canvasY + CANVAS_SIZE + 12,
+                120, 20
             ).build()
         );
     }
@@ -104,7 +175,7 @@ public class TextureEditorScreen extends Screen {
             font,
             "Color Restorer",
             width / 2,
-            canvasY - 25,
+            canvasY - 40,
             0xFFFFFF
         );
 
@@ -122,7 +193,29 @@ public class TextureEditorScreen extends Screen {
                 );
             }
         }
+        int toolsX = canvasX + CANVAS_SIZE + 12;
 
+        graphics.fill(
+            toolsX,
+            canvasY - 24,
+            toolsX + 20,
+            canvasY - 4,
+            abgrToArgb(selectedColor)
+        );
+
+        graphics.drawString(
+            font, 
+            String.format("#%02X%02X%02X", red, green, blue), 
+            toolsX + 26,
+            canvasY - 18,
+            0xFFFFFF
+        );
+        graphics.drawString(font,
+             "Tool: " + selectedTool.name(),
+              canvasX, 
+              canvasY - 12,
+              0xFFFFFF
+        );
         super.render(
             graphics, mouseX, mouseY, partialTick
         );
@@ -144,9 +237,37 @@ public class TextureEditorScreen extends Screen {
         int x = (int) (mouseX - canvasX) / pixelSize;
         int y = (int) (mouseY - canvasY) / pixelSize;
 
-        pixels[y * 16 + x] = selectedColor;
-
+        switch (selectedTool) {
+            case PENCIL:
+                setPixel(x, y, selectedColor);
+                break;
+            case BRUSH:
+                for (int dy = -1; dy <= 1; dy++) {
+                     for (int dx = -1; dx <= 1; dx++){
+                        setPixel(
+                            x + dx,
+                            y + dy,
+                            selectedColor
+                        );
+                     }
+                }
+                break;
+            case ERASER:
+                setPixel(
+                    x, y, originalPixels[y * 16 + x]
+                );
+                break;
+        }
         return true;
+    }
+    private void setPixel(int x, int y, int color){
+        if (x < 0 || x >= TEXTURE_SIZE
+            || y < 0 || y >= TEXTURE_SIZE) {
+
+            return;
+        }
+
+        pixels[y * TEXTURE_SIZE + x] = color;
     }
 
     @Override
@@ -229,4 +350,5 @@ public class TextureEditorScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+    
 } 
