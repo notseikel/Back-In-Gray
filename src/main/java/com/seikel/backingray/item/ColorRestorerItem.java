@@ -24,9 +24,10 @@ public class ColorRestorerItem extends Item {
              i < player.getInventory().getContainerSize(); i++){
  
                 ItemStack stack = player.getInventory().getItem(i);
- 
+                
+                
             if (stack.is(ModItems.COLOR_FRAGMENT)){
-                stack.shrink(i);
+                stack.shrink(1);
                 return true;
             }
             
@@ -52,6 +53,9 @@ public class ColorRestorerItem extends Item {
             return InteractionResult.PASS;
         }
 
+        if (player.getCooldowns().isOnCooldown(this)) {
+            return InteractionResult.FAIL;
+        }
         if (!isSupportedBlock(block)){
             return InteractionResult.PASS;
         }
@@ -59,10 +63,12 @@ public class ColorRestorerItem extends Item {
         if (!level.isClientSide()) {
             if (!consumeFragment(player)){
                 player.sendSystemMessage(
-                    Component.literal("¡Has utilizado el Color Restorer!")
+                    Component.literal("¡Necesitas un Color Fragment!")
                 );
                 return InteractionResult.FAIL;
             }
+
+            player.getCooldowns().addCooldown(this, 20);
 
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
 
