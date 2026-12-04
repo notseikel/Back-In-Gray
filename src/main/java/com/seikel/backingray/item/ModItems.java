@@ -15,7 +15,7 @@ public class ModItems {
         ResourceLocation.fromNamespaceAndPath(
             "back-in-gray", "color_restorer"
         ),
-        new Item(new Item.Properties().stacksTo(1))
+        new ColorRestorerItem(new Item.Properties().stacksTo(1))
     );
     public static final Item COLOR_FRAGMENT = Registry.register(
         BuiltInRegistries.ITEM,
