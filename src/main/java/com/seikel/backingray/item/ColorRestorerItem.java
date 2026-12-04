@@ -3,38 +3,41 @@ package com.seikel.backingray.item;
 
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Block;
-
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 public class ColorRestorerItem extends Item {
     public ColorRestorerItem(Properties properties){
         super(properties);
     }
-
-    private static final Block[] COLORES = {
-        Blocks.WHITE_WOOL,
-        Blocks.ORANGE_WOOL,
-        Blocks.MAGENTA_WOOL,
-        Blocks.LIGHT_BLUE_WOOL,
-        Blocks.YELLOW_WOOL,
-        Blocks.LIME_WOOL,
-        Blocks.PINK_WOOL,
-        Blocks.LIGHT_GRAY_WOOL,
-        Blocks.CYAN_WOOL,
-        Blocks.PURPLE_WOOL,
-        Blocks.BLUE_WOOL,
-        Blocks.BROWN_WOOL,
-        Blocks.GREEN_WOOL,
-        Blocks.RED_WOOL,
-        Blocks.BLACK_WOOL
-    };
+    private boolean consumeFragment(Player player){
+        for (int i = 0;
+             i < player.getInventory().getContainerSize(); i++){
+ 
+                ItemStack stack = player.getInventory().getItem(i);
+ 
+            if (stack.is(ModItems.COLOR_FRAGMENT)){
+                stack.shrink(i);
+                return true;
+            }
+            
+        }
+        return false;
+    }
+    private boolean isSupportedBlock(Block block) {
+        return block == Blocks.STONE || block == Blocks.DIRT
+        || block == Blocks.COBBLESTONE || block == Blocks.OAK_PLANKS
+        || block == Blocks.GRASS_BLOCK;
+    }
     
     
 
@@ -42,24 +45,33 @@ public class ColorRestorerItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        BlockState state = level.getBlockState(pos);
-        int indice = level.getRandom().nextInt(COLORES.length);
-        Block colorElegido = COLORES[indice];
+        Player player = context.getPlayer();
+        Block block = level.getBlockState(pos).getBlock();
         
-        if (state.is(Blocks.GRAY_WOOL) && !level.isClientSide()){
-            level.setBlockAndUpdate(pos, 
-                colorElegido.defaultBlockState()
-            );
+        if (player == null){
+            return InteractionResult.PASS;
+        }
 
-            if (context.getPlayer() != null) {
-                context.getPlayer().sendSystemMessage(
+        if (!isSupportedBlock(block)){
+            return InteractionResult.PASS;
+        }
+
+        if (!level.isClientSide()) {
+            if (!consumeFragment(player)){
+                player.sendSystemMessage(
                     Component.literal("¡Has utilizado el Color Restorer!")
                 );
+                return InteractionResult.FAIL;
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+
+            player.sendSystemMessage(Component.literal("Editando: " + id));
         }
-        return InteractionResult.PASS;        
+                    return InteractionResult.sidedSuccess(level.isClientSide());
+        };     
+
     }
     
 
-}
+
