@@ -23,7 +23,7 @@ This version is designed for a single player.
 
 Drawings are not saved permanently.
 
-Not all blocks are compatible yet.
+Not all blocks are compatible yet. (for now, it includes "dirt", "stone", "cobblestone", and "oak_planks")
 
 ## License
 
